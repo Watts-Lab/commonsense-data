@@ -294,10 +294,27 @@ def _code_to_country(code):
     return ISO_NUMERIC_TO_COUNTRY.get(str(code).zfill(3))
 
 
-def _read_csvs(base_path):
+def _read_header_cols(path, **kwargs):
+    """Read one chunk, keeping only the columns its header names.
+
+    Rows with more fields than the header (e.g. the `staleSwept` column the
+    platform added to `experiments` in November 2026, appended to rows of
+    experiments_9.csv whose header still lists 10 columns) have the extra
+    trailing fields dropped instead of raising a ParserError."""
+    header = pd.read_csv(path, nrows=0).columns.tolist()
+    return pd.read_csv(path, usecols=header, **kwargs)
+
+
+def _read_csvs(base_path, ignore_extra_cols=False):
+    """Concatenate every <table>_<n>.csv chunk in base_path.
+
+    With ignore_extra_cols=True, trailing fields beyond each chunk's header
+    are dropped (see _read_header_cols). Leave it off for tables that have
+    never gained a column, so a malformed row still fails loudly."""
     files = sorted(f for f in os.listdir(base_path) if f.endswith(".csv"))
+    read = _read_header_cols if ignore_extra_cols else pd.read_csv
     return pd.concat(
-        [pd.read_csv(os.path.join(base_path, f)) for f in files],
+        [read(os.path.join(base_path, f)) for f in files],
         ignore_index=True,
     )
 
@@ -459,7 +476,7 @@ df_collated.index.name = "sessionId"
 print("\n" + "=" * 80)
 print("\nReading experiment records (for Besample-recruited country overrides)...")
 
-df_exp = _read_csvs("../../experiments")
+df_exp = _read_csvs("../../experiments", ignore_extra_cols=True)
 df_exp["sessionId"] = df_exp["sessionId"].astype(str)
 df_exp["_country_code"] = df_exp["urlParams"].map(_extract_country_code)
 
