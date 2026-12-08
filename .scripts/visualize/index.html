@@ -340,15 +340,15 @@
         </div>
       </div>
       <div class="table-scroll-wrap">
-        <table id="scoresTable">
+        <table id="scoresTable" data-fit-key=".col-user">
           <thead>
             <tr>
               <th class="col-rank">#</th>
               <th class="col-user">Participant</th>
               <th class="col-flag">Country</th>
               <th class="col-stmts sortable sort-active" data-sort="n_statements" title="Statements this participant rated">Rated <span class="sort-icon">▼</span></th>
-              <th class="col-score sortable" data-sort="consensus">Consensus <span class="sort-icon"></span></th>
-              <th class="col-score sortable" data-sort="awareness">Awareness <span class="sort-icon"></span></th>
+              <th class="col-score sortable th-wrap" data-sort="consensus">Con&shy;sensus <span class="sort-icon"></span></th>
+              <th class="col-score sortable th-wrap" data-sort="awareness">Aware&shy;ness <span class="sort-icon"></span></th>
               <th class="col-score sortable th-wrap" data-sort="commonsensicality">Common-<br>sensicality <span class="sort-icon"></span></th>
               <th class="col-last sortable th-wrap" data-sort="last_answer">Last<br>rating <span class="sort-icon"></span></th>
             </tr>
@@ -458,7 +458,7 @@
         </div>
       </div>
       <div class="table-scroll-wrap">
-        <table id="stmtScoresTable" data-fit-text-max="22">
+        <table id="stmtScoresTable" data-fit-text-max="22" data-fit-key=".col-statement">
           <thead>
             <tr>
               <th class="col-rank">#</th>
@@ -536,7 +536,7 @@
           <dl class="sg-defs-list" id="sgDefs"></dl>
         </details>
         <div class="sg-table-wrap">
-          <table id="sgTable">
+          <table id="sgTable" data-fit-key=".sg-col-num">
             <thead><tr id="sgHead"></tr></thead>
             <tbody id="sgBody"><tr class="sg-empty-row"><td colspan="11">Loading…</td></tr></tbody>
           </table>
@@ -546,7 +546,7 @@
         <div class="chart-title" id="sgDetailTitle"></div>
         <div class="chart-sub" id="sgDetailSub"></div>
         <div class="sg-detail-table-wrap">
-          <table class="sg-statement-table">
+          <table class="sg-statement-table" data-fit-key=".sg-col-statement">
             <thead><tr id="sgDetailHead"></tr></thead>
             <tbody id="sgDetailBody"></tbody>
           </table>
@@ -577,7 +577,7 @@
           <dl class="sg-defs-list" id="auDefs"></dl>
         </details>
         <div class="sg-table-wrap">
-          <table id="auTable">
+          <table id="auTable" data-fit-key=".sg-col-num">
             <thead><tr id="auHead"></tr></thead>
             <tbody id="auBody"><tr class="sg-empty-row"><td colspan="12">Loading…</td></tr></tbody>
           </table>
@@ -587,7 +587,7 @@
         <div class="chart-title" id="auDetailTitle"></div>
         <div class="chart-sub" id="auDetailSub"></div>
         <div class="sg-detail-table-wrap">
-          <table class="sg-statement-table">
+          <table class="sg-statement-table" data-fit-key=".sg-col-statement">
             <thead><tr id="auDetailHead"></tr></thead>
             <tbody id="auDetailBody"></tbody>
           </table>
@@ -644,7 +644,7 @@
           <span id="tsCount" class="ts-count"></span>
         </div>
         <div class="sg-table-wrap">
-          <table id="tsTable">
+          <table id="tsTable" data-fit-key=".ts-col-statement">
             <thead><tr id="tsHead"></tr></thead>
             <tbody id="tsBody"><tr class="sg-empty-row"><td colspan="9">Loading…</td></tr></tbody>
           </table>
@@ -721,7 +721,8 @@
       </div>
       <div class="modal-body">
         <div id="modalExplanation" class="modal-explanation hidden"></div>
-        <table id="modalTable" data-fit-text-max="22">
+        <div class="tbl-scroll">
+        <table id="modalTable" data-fit-text-max="22" data-fit-key=".col-modal-stmt">
           <thead>
             <tr>
               <th class="col-rank">#</th>
@@ -736,6 +737,7 @@
             <tr><td colspan="6" class="empty-row">Loading…</td></tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>
@@ -811,7 +813,7 @@
               </div>
             </div>
             <div class="table-scroll-wrap">
-              <table id="cmpGapTable" data-fit-text-max="22">
+              <table id="cmpGapTable" data-fit-text-max="22" data-fit-key=".col-statement">
                 <thead>
                   <tr>
                     <th class="col-rank">#</th>
@@ -1129,7 +1131,8 @@
         <button class="modal-close" type="button" title="Close" aria-label="Close">&#x2715;</button>
       </div>
       <div class="modal-body">
-        <table class="llm-part-modal-table">
+        <div class="tbl-scroll">
+        <table class="llm-part-modal-table" data-fit-key=".col-modal-stmt">
           <thead>
             <tr>
               <th class="col-modal-stmt">Statement</th>
@@ -1140,6 +1143,7 @@
           </thead>
           <tbody id="llmPartModalBody"></tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

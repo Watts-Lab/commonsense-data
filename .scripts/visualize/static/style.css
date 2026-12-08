@@ -960,7 +960,10 @@ td.td-pct { text-align: right; }
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   color: var(--c-body);
-  width: 48px;
+  /* wide enough for "100.0%" (64px at this size): at 48px the number ran
+     6-16px into the gap beside it, so the table's even spacing (tablefit.js)
+     was uneven there; one width for every row keeps the bars' ends level */
+  width: 3.9em;
   text-align: right;
   flex-shrink: 0;
 }
@@ -1456,6 +1459,81 @@ td.td-pct { text-align: right; }
 /* Reset margin-top: the flex gap in .scores-wrap already provides spacing */
 .table-scroll-wrap > table { margin-top: 0; }
 
+/* ── Tables and figures too wide for the screen scroll sideways ──
+   (phones, December 2026). A paged or dialog table that can't fit its
+   wrapper (static/tablefit.js: .table-scroll-wrap, .dp-detail-table-wrap,
+   .tbl-scroll) keeps its columns readable and the wrapper scrolls instead
+   (.is-hscroll); the header row is then pinned by fitPin(). The 1px of
+   padding, given back by the margin, keeps the table's ring inside the
+   scroller, which would otherwise clip it. */
+.is-hscroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  margin: -1px;
+  padding: 1px;
+}
+/* a panel's column sets its children's width: this one is 2px wider */
+.scores-wrap > .is-hscroll { width: calc(100% + 2px); max-width: calc(var(--page-max) + 2px); }
+/* The Design Points forest plot: its feature columns and plot keep their
+   widths on a phone, and the table scrolls (app.js wraps it) */
+.dp-table-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+/* the table's 60px top margin no longer collapses with the hint's 2px above
+   the wrapper, so it gives them back */
+.dp-table-scroll > .dp-table { margin-top: 58px; }
+/* The column that names each row (the statement, the participant, the
+   judge: data-fit-key) stays put at the left of a table that scrolls
+   sideways, and the other columns pass under it (fitKey() in tablefit.js).
+   Its cells take their row's colour, so a row with none is given the
+   table's own; its heading sits over the pinned header row; and once the
+   columns have moved under it a hairline marks its edge. */
+table.has-key :is(th, td).fit-key { position: sticky; left: 0; }
+/* .is-hscroll's 1px of padding: stick at its outer edge, or a 1px strip of
+   the columns passing under would show beside the pinned one */
+.is-hscroll > table.has-key :is(th, td).fit-key { left: -1px; }
+table.has-key td.fit-key { z-index: 2; background-color: inherit; }
+:where(table.has-key > tbody > tr) { background-color: var(--c-surface); }
+table.has-key th.fit-key { z-index: 3; }
+/* tables whose rows or headings are see-through on their card */
+:is(.ist-table, .sc-table).has-key > tbody > tr:nth-child(n) { background-color: var(--c-surface); }
+:is(.ist-table, .sc-table).has-key th.fit-key { background-color: var(--c-surface); }
+:is([data-hs="mid"], [data-hs="end"]) > table.has-key .fit-key { box-shadow: inset -1px 0 0 var(--c-line); }
+
+/* On phones and tablets a sideways scroller fades at the edge where there
+   is more to see, since a touch screen shows no scrollbar until it is
+   touched (data-hs, set by hsEdge() in tablefit.js; the top bar's tab row
+   fades the same way). A desktop with a mouse keeps its scrollbars and no
+   fade. */
+@media (max-width: 1100px), (pointer: coarse) {
+  [data-hs="start"] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  [data-hs="mid"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  }
+  [data-hs="end"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+    mask-image: linear-gradient(90deg, transparent, #000 36px);
+  }
+  /* The Countries matrix keeps its first columns at the left, so only its
+     right edge fades; and since a mask hides whatever is drawn outside the
+     box, its ring becomes a border */
+  .cm-table-wrap { box-shadow: none; border: 1px solid var(--c-line); }
+  .cm-table-wrap[data-hs="mid"] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  .cm-table-wrap[data-hs="end"] { -webkit-mask-image: none; mask-image: none; }
+  /* likewise a table whose first column stays put (.has-key) */
+  .has-key[data-hs="mid"] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  .has-key[data-hs="end"] { -webkit-mask-image: none; mask-image: none; }
+}
+
 .td-user {
   font-family: ui-monospace, "SF Mono", monospace;
   font-size: var(--fs-2);
@@ -1480,6 +1558,7 @@ td.td-pct { text-align: right; }
   width: 100%;
   max-width: 1100px;
   max-height: 85vh;
+  max-height: 85dvh; /* phones count the browser's toolbars in vh */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1518,7 +1597,6 @@ td.td-pct { text-align: right; }
 #stmtScoresTable th.col-num, #dpDetailTable th.col-num { text-align: right; }
 /* Cap bar width so columns don't feel cramped at wider viewports */
 #stmtScoresTable .pct-track { max-width: 64px; }
-#stmtScoresTable .pct-label { width: 48px; }
 
 /* Country flags (emoji) before a country's name: Individual Scores, the
    statement modal's countries, the intro stories (flagHtml() in app.js) */
@@ -1681,7 +1759,9 @@ table.is-fit :is(th.col-rank, td.td-rank) { text-align: right; }
   .sc-table td, .sc-table th { padding-right: 6px; }
   .sc-country { white-space: normal; }
   .sc-agree { width: auto; }
-  .sc-bar { width: calc(100% - 3em); min-width: 28px; }
+  /* a fixed bar, so tablefit.js can space the columns evenly (a bar sized
+     by its cell left 6px between the ratings and the bar) */
+  .sc-bar { width: 4.5em; min-width: 0; }
   .sc-val { width: 2.8em; }
 }
 .prop-detail-contrast {
@@ -1814,7 +1894,6 @@ table.is-fit :is(th.col-rank, td.td-rank) { text-align: right; }
 #dpDetailTable th.col-stmtscore  { text-align: right; }
 #dpDetailTable th.col-stmtscore:last-child { text-align: left; padding-left: 24px; }
 #dpDetailTable .pct-track        { max-width: 48px; }
-#dpDetailTable .pct-label        { width: 48px; }
 
 /* Let headers wrap in dense tables, but only between words or at a soft
    hyphen (Common&shy;sensicality), never mid-word */
@@ -2635,7 +2714,12 @@ button.sg-count:hover { text-decoration: underline; text-underline-offset: 3px; 
 .cms-ticks > span:nth-child(2) { left: 50%; transform: translateX(-50%); }
 .cms-ticks > span:nth-child(3) { right: 0; }
 @media (max-width: 700px) {
-  .cms-row { grid-template-columns: 3.8em 1fr 3.4em 5.6em; column-gap: 8px; }
+  /* the bar's column may shrink below its heading, which runs on over the
+     empty column beside it, so Ratings stays within the dialog; "100%"
+     centres on the bar's end, clear of "50" */
+  .cms-row { grid-template-columns: 3.8em minmax(0, 1fr) 3.4em 4.2em; column-gap: 8px; }
+  .cms-head > span:nth-child(2) { white-space: nowrap; }
+  .cms-ticks > span:nth-child(3) { right: auto; left: 100%; transform: translateX(-50%); }
 }
 
 /* Smaller and lighter than the score above it (Josh, November 18, 2026):
@@ -2701,6 +2785,11 @@ button.sg-count:hover { text-decoration: underline; text-underline-offset: 3px; 
 .ts-agreement-table th.ts-group-start, .ts-agreement-table td.ts-group-start { border-left: 2px solid var(--c-line-2); }
 .ts-agreement-table thead tr:first-child th { border-bottom: 1px solid var(--c-line); }
 .ts-agreement-table td { white-space: nowrap; }
+/* Phones: the row labels that stay put at the left (.fit-key) wrap, so
+   they leave room for the columns scrolling beside them */
+@media (max-width: 640px) {
+  .au-agreement-table td.au-judge, .ts-agreement-table td:first-child { white-space: normal; }
+}
 .ts-n { color: var(--c-muted); font-weight: 400; font-size: var(--fs-2); }
 .ts-dist-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; }
 @media (max-width: 1100px) { .ts-dist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2787,4 +2876,94 @@ button.sg-count:hover { text-decoration: underline; text-underline-offset: 3px; 
 ::selection { background: var(--c-select-bg); color: var(--c-ink); }
 @media (prefers-reduced-motion: reduce) {
   .panel-tour-link:hover { transform: none; }
+}
+
+/* ── Phones and tablets (December 2026) ─────────────────────────────────
+   Wide tables and figures scroll sideways rather than squeeze (see
+   .is-hscroll above); what follows keeps the rest within the screen. */
+
+/* A participant's ID is one long word: it breaks anywhere, and the
+   dialog's close button keeps its place beside it */
+.modal-header > :first-child { min-width: 0; }
+.modal-user-id { overflow-wrap: anywhere; }
+/* A dialog's worked calculation sets each name on a row of its own above
+   its formula when the dialog (or the comparison's column) is narrow, as
+   the intro stories do (.ist-calc's container query in intro.css) */
+.modal-explanation, .stmt-combined-section, .cmp-score-steps { container-type: inline-size; }
+
+@media (max-width: 640px) {
+  /* Dialogs take nearly the whole screen, sized by the overlay rather than
+     by vh, which on phones counts the area under the browser's toolbars */
+  .modal-overlay { padding: 10px; }
+  .modal-box { max-height: 100%; }
+  .modal-header { padding: 14px 16px 12px; }
+  .modal-explanation, .stmt-combined-section { padding-left: 16px; padding-right: 16px; }
+  .cmp-modal-body { padding: 16px; }
+  .cmp-modal-body .cmp-detail-table thead th { top: -16px; }
+  /* Group Comparison's dialog: the two groups one above the other */
+  .cmp-detail-cols { flex-direction: column; gap: 28px; }
+  .cmp-detail-col { width: 100%; }
+}
+
+/* Countries matrix on phones: the statement alone stays put at the left,
+   so the country columns have room to scroll into view; the rank, the
+   country count, mean and SD scroll with them. Their header cells stay
+   above the rows when cmPinHeader() moves the header down, and below the
+   statement's header as they slide under it. */
+@media (max-width: 760px) {
+  .cm-stmt-th, .cm-stmt-cell { left: 0; }
+  :is(.cm-rank-th, .cm-n-th, .cm-mean-th, .cm-sd-th) { position: relative; left: 0; z-index: 2; }
+  :is(.cm-rank-cell, .cm-n-cell, .cm-mean-cell, .cm-sd-cell) { position: relative; left: 0; z-index: 0; }
+}
+
+/* Touch screens: iOS zooms the page into any text field set under 16px
+   when it is focused, and leaves it zoomed */
+@media (pointer: coarse) {
+  .stmt-search-input, .date-custom input { font-size: 16px; }
+}
+
+/* Design Points on phones: the forest plot sits to the right of the six
+   feature columns, so they narrow to bring it nearer (the table scrolls in
+   .dp-table-scroll). The plot is at its 240px minimum here whatever
+   DP_FIXED_W says, so app.js needs no phone width. */
+@media (max-width: 640px) {
+  .dp-col-prop { width: 44px; }
+  /* one line each, or "Literal language" on two would run into its
+     neighbours at this spacing */
+  .dp-prop-label { margin-left: 20px; font-size: var(--fs-2); white-space: nowrap; }
+  .dp-prop-label br { display: none; }
+}
+
+/* Phones: the toolbars that read as a sentence with two selects ("Score
+   participants from [x] against the majority in [y]", "Compare [x] with
+   [y]") set each fragment beside its select, two rows in all, rather than
+   wrapping to three or four; every toolbar is a little shorter, as it stays
+   above the panel's content */
+@media (max-width: 640px) {
+  .toolbar { padding-top: 8px; padding-bottom: 8px; }
+  :is(#panelScores, #panelCompare) .toolbar-left {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 10px; flex: 1 1 100%;
+  }
+  :is(#panelScores, #panelCompare) .toolbar-left .select { width: 100%; }
+}
+/* Small phones (iPhone SE, 375px): the title and the date button share the
+   top bar's first row, which they overran by a few pixels */
+@media (max-width: 400px) {
+  .topbar-title { font-size: var(--fs-3); }
+  .date-btn { padding: 0 10px; gap: 6px; }
+}
+
+/* "Filter by features" opens to a grid about 480px wide, more than half of
+   a tablet's row beside the search box: on narrower screens the open panel
+   takes the row's full width, under the search box, and on phones each
+   feature's name sits above its two options */
+@media (max-width: 1100px) {
+  .search-filter-row { flex-wrap: wrap; }
+  .search-filter-row > .prop-filter-panel.is-open { flex-basis: 100%; }
+}
+@media (max-width: 560px) {
+  .prop-filter-grid { padding: 12px 16px 14px; gap: 12px; }
+  .prop-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 4px; }
+  .prop-filter-label-cell { grid-column: 1 / -1; white-space: normal; }
 }

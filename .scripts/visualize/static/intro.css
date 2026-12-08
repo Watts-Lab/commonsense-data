@@ -252,7 +252,7 @@
 .intro.is-example .ist { display: flex; flex-direction: column; gap: 16px; margin: 0 0 16px; }
 /* Until the story ends, a window's height of room under the last step lets
    its chapter go to the top of the panel with the bar still at the bottom */
-.intro.is-example.is-going .ist { margin-bottom: calc(100vh - 200px); }
+.intro.is-example.is-going .ist { margin-bottom: calc(100vh - 200px); margin-bottom: calc(100dvh - 200px); }
 
 /* A chapter: one card, its number and title (with "Another …" at the right
    of chapter 1's), and its steps, nothing boxed inside it */
@@ -319,8 +319,12 @@
   .ist-chap { padding: 18px 16px 20px; }
   .ist-chap-body { padding-left: 0; }
   .intro.is-example .ist-bar { align-self: stretch; width: auto; bottom: 8px; }
-  .intro.is-example .ist-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  /* Previous and Start again show only their arrows here, so Next takes
+     the rest of the bar and its last label ("See every participant") fits */
+  .intro.is-example .ist-steps { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .intro.is-example .ist-back { min-width: var(--tap, 40px); }
   .intro.is-example .ist-next { min-width: 0; padding: 9px 12px; }
+  .intro.is-example .ist-next-label { font-size: var(--fs-3); text-align: center; }
 }
 @container (max-width: 520px) {
   .ist-calc { grid-template-columns: auto minmax(0, 1fr); }

@@ -421,3 +421,12 @@ blockquote.hs-quote::after { content: "”"; }
 /* On the dark theme the hero's card sits on a dark band, so it takes a
    hairline as well as its shadow */
 :root[data-theme="dark"] .hs-ticker { border-color: var(--c-line); }
+
+/* The four counters need about 565px side by side; where the hero's text
+   column is narrower (windows of about 900-1150px, a tablet in landscape,
+   before the hero stacks at 900px) they go two by two rather than run into
+   each other */
+.hs-hero-text { container-type: inline-size; }
+@container (max-width: 560px) {
+  .hs-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -467,7 +467,7 @@
 .llm-story-lead { font-size: var(--fs-4); line-height: 1.6; color: var(--llm-body); max-width: 46em; margin: 10px 0 0; }
 .llm-story-nav { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-top: 14px; }
 .llm-story-nav:empty { display: none; }
-.llm-story-toc { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.llm-story-toc { display: flex; flex-wrap: wrap; gap: 4px 18px; min-width: 0; }
 .llm-story-toc a { font-size: var(--fs-2); color: var(--llm-muted); text-decoration: none; white-space: nowrap; }
 .llm-story-toc a:hover { color: var(--llm-ink); text-decoration: underline; text-underline-offset: 3px; }
 .llm-story-toc a span { margin-right: 6px; font-variant-numeric: tabular-nums; }
@@ -524,14 +524,14 @@
    card it changed at the top of the panel, where it stays for that
    chapter's steps (llmStoryReveal). */
 #llmWrap { overflow-anchor: none; }
-.llm-story { display: flex; flex-direction: column; gap: 16px; min-height: calc(100vh - 150px); }
+.llm-story { display: flex; flex-direction: column; gap: 16px; min-height: calc(100vh - 150px); min-height: calc(100dvh - 150px); }
 .llm-chaps > *, .llm-chaps [id] { scroll-margin: 14px 0 104px; }
 /* Until the story ends, what follows it (Explore further, the panel tour)
    waits, and a window's height of room under the last step lets its card go
    to the top of the panel while the bar stays at the bottom of the window */
 .llm-story.is-going ~ .llm-explore { display: none; }
 #llmWrap:has(> .llm-view:not(.hidden) .llm-story.is-going) > .panel-tour { display: none; }
-.llm-story.is-going > .llm-chaps { margin-bottom: calc(100vh - 200px); }
+.llm-story.is-going > .llm-chaps { margin-bottom: calc(100vh - 200px); margin-bottom: calc(100dvh - 200px); }
 /* The bar is the last child of .llm-story, so it floats at the bottom of
    the window through the story and scrolls away once the reader moves into
    Explore further. A sticky bar sits inside its scroll container's padding,
@@ -1129,6 +1129,8 @@
   .llm-cue.has-short .llm-cue-label { display: none; }
   .llm-cue.has-short .llm-cue-short { display: inline; }
   .llm-cue.has-short .llm-cue-arrow { display: none; }
+  /* a chapter's name wraps rather than run past the card */
+  .llm-story-toc a { white-space: normal; }
   .llm-table .llm-ans-p, .llm-table .llm-maj-word { display: none; }
   .llm-table .llm-col-people { width: 19%; }
   .llm-table .llm-col-ans { width: 21%; }
@@ -1189,7 +1191,13 @@
    column only as wide as it needs, so the model's population sits close to
    the real people (Josh, October 2026) */
 @media (min-width: 1001px) {
-  .llm-crowd-cols.llm-crowd-pair { grid-template-columns: repeat(2, max-content); column-gap: 120px; justify-content: center; max-width: none; }
+  /* minmax(0, …): where two max-content columns don't fit (a tablet in
+     landscape), they narrow and their sentences wrap rather than run past
+     the card */
+  .llm-crowd-cols.llm-crowd-pair { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 120px; justify-content: center; max-width: none; }
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .llm-crowd-cols.llm-crowd-pair { column-gap: 64px; }
 }
 /* More room between the crowds' sentences and figures (Josh: less
    cluttered), in every population chapter that draws crowds */
@@ -1287,3 +1295,30 @@
 @media (min-width: 1101px) { #llmPopC6 .llm-sct { margin-top: -44px; } }
 #llmPopC6 .llm-sct-text > * + .llm-beat { margin-top: 40px; }
 #llmPopC6 .llm-sct-text > * + .llm-beat::before { content: none; }
+
+/* Small phones (iPhone SE to 14): Previous and Start again keep only their
+   arrows, as the intro stories' bar does on phones, so Next has room for
+   its labels and nothing spills out of its button (December 2026) */
+@media (max-width: 420px) {
+  .llm-stepper-in { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .llm-step-back { min-width: var(--tap, 40px); }
+  .llm-step-back .llm-step-word { display: none; }
+  /* chapter 5's worked square roots, two to a row */
+  #llmPopStory .llm-ps-cell .llm-sc-calc { font-size: var(--fs-1); }
+}
+
+/* The statement dialog's source, category and shares: "Source: Aphorisms ·
+   Category: …", as the explorer's own statement dialog reads (they ran
+   together as "Source AphorismsCategory …") */
+#llmStmtModalMeta .stmt-meta-label::after { content: ":"; }
+#llmStmtModalMeta > span + span::before { content: " · "; }
+/* Phones: the statement dialog's rows give the model names a little more
+   room */
+@media (max-width: 480px) {
+  .llm-pop-list { padding: 8px 10px 14px; }
+  .llm-pop-row { grid-template-columns: minmax(0, 6.5em) 3.8em 4.4em minmax(1.5em, 1fr) 3.6em; gap: 5px; }
+  /* the heading over the bars and their values, "Common-" over
+     "sensicality" where it must break */
+  .llm-pop-row.is-head > span:nth-child(4) { grid-column: span 2; hyphens: manual; }
+  .llm-pop-row.is-head > span:nth-child(5) { display: none; }
+}

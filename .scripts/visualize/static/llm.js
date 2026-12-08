@@ -933,9 +933,9 @@ function llmStepper(mode, st) {
   if (!el.firstElementChild) {
     el.innerHTML =
       `<div class="llm-stepper-in">` +
-      `<button type="button" class="llm-step-back" data-story-prev="${mode}"><span aria-hidden="true">←</span>Previous</button>` +
+      `<button type="button" class="llm-step-back" data-story-prev="${mode}" aria-label="Previous"><span aria-hidden="true">←</span><span class="llm-step-word">Previous</span></button>` +
       `<button type="button" class="llm-cue" data-story-next="${mode}"><span class="llm-cue-label"></span><span class="llm-cue-short" aria-hidden="true"></span><span class="llm-cue-arrow" aria-hidden="true">→</span></button>` +
-      `<button type="button" class="llm-step-back llm-step-restart" data-story-restart="${mode}"><span aria-hidden="true">↺</span>Start again</button></div>`;
+      `<button type="button" class="llm-step-back llm-step-restart" data-story-restart="${mode}" aria-label="Start again"><span aria-hidden="true">↺</span><span class="llm-step-word">Start again</span></button></div>`;
   }
   const next = el.querySelector(".llm-cue"), back = el.querySelector(".llm-step-back"), restart = el.querySelector(".llm-step-restart");
   el.querySelector(".llm-cue-label").textContent = st.busy || st.end ? st.label : "Next";
@@ -3307,7 +3307,7 @@ async function llmOpenStatement(id) {
     `<div class="modal-explanation"><div class="llm-prop-chips">${props}</div>` +
     `<p>Most people say ${s.majority ? "Yes" : "No"} (${fmtPct(s.I_agree)} agree), and ${agree} of the ${d.models.length} models say Yes. ` +
     `The bars are the statement's commonsensicality among people and in each model's simulated crowd. ${cta}</p></div>` +
-    `<div class="llm-pop-list"><div class="llm-pop-row is-head"><span>Who</span><span>Agrees?</span><span>Most agree?</span><span>Commonsensicality</span><span></span></div>` +
+    `<div class="llm-pop-list"><div class="llm-pop-row is-head"><span>Who</span><span>Agrees?</span><span>Most agree?</span><span>Common&shy;sensicality</span><span></span></div>` +
     row("People", `${llmYesNo(s.majority)} <span class="llm-maj-word">${fmtPct(s.I_agree)}</span>`, `<span class="llm-maj-word">${fmtPct(s.others_agree)}</span>`, sc.humans, "is-human") +
     rows.map(({ m, v, p }) => row(
       llmName(m),

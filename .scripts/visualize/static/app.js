@@ -402,7 +402,7 @@ const DP_PROPS = [
   {
     key: "literal_language",
     label: "Literal language",
-    labelHtml: "Literal<br>language",
+    labelHtml: "Literal <br>language", // the space joins the two words where the <br> is hidden (phones)
   },
   { key: "positive", label: "Positive" },
   { key: "knowledge", label: "Knowledge" },
@@ -1616,7 +1616,7 @@ function auRenderAgreement() {
   }
   // The share from its count (k of n), rounded once; the count in the tooltip
   const cell = (k, n) => n ? `<td title="${fmtNum(k)} of ${fmtNum(n)}">${fmtPct(k / n)}</td>` : '<td>—</td>';
-  el.innerHTML = `<div class="au-agreement-wrap"><table class="au-agreement-table"><thead><tr>` +
+  el.innerHTML = `<div class="au-agreement-wrap"><table class="au-agreement-table" data-fit-key="0"><thead><tr>` +
     `<th>Judge</th><th>Rated</th>` +
     SG_FEAT_DEFS.map(d => `<th>${esc(d.v1)} / ${esc(d.v0)}</th>`).join('') +
     `<th>All six</th><th class="au-col-sep">Calls it common sense</th></tr></thead><tbody>` +
@@ -1961,7 +1961,7 @@ function tsRenderAgreement() {
   rows.push('<tr class="au-any-row"><td class="au-judge">Common sense</td>' +
     csShares.map(share).join('') + csAgree.map((v, k) => agree(v, k === 0)).join('') + '</tr>');
   document.getElementById('tsAgreement').innerHTML =
-    '<div class="au-agreement-wrap"><table class="au-agreement-table ts-agreement-table"><thead>' +
+    '<div class="au-agreement-wrap"><table class="au-agreement-table ts-agreement-table" data-fit-key="0"><thead>' +
     `<tr><th rowspan="2">Feature</th><th colspan="${2 + judges.length}">Share given the first label</th>` +
     `<th colspan="${agreeRefs.length}" class="ts-group-start">Jev agrees with</th></tr>` +
     '<tr><th>Stored</th><th>Jev</th>' + judges.map(j => `<th>${esc(j.short)}</th>`).join('') +
@@ -2144,7 +2144,7 @@ function tsRenderConfidence() {
       cell(rated, ' ts-group-start') + '</tr>';
   });
   document.getElementById('tsConfidence').innerHTML =
-    '<div class="au-agreement-wrap"><table class="au-agreement-table ts-agreement-table"><thead><tr>' +
+    '<div class="au-agreement-wrap"><table class="au-agreement-table ts-agreement-table" data-fit-key="0"><thead><tr>' +
     '<th>Feature</th>' + TS_CONF_BANDS.map((b, k) => `<th>${k ? '' : 'Confidence '}${esc(b.label)}</th>`).join('') +
     `<th class="ts-group-start">All</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
@@ -3825,7 +3825,7 @@ function renderDesignPoints(rows, rowsExcluded) {
 
   document.getElementById("dpTableContainer").innerHTML =
     `<p class="click-hint">Click a row to list its statements.</p>` +
-    `<table class="dp-table">` +
+    `<div class="dp-table-scroll hscroll"><table class="dp-table">` +
     `<colgroup><col class="dp-col-n"/>${propCols}<col class="dp-col-ci" style="width:${DP_W}px"/><col class="dp-col-score"/><col class="dp-col-citext"/></colgroup>` +
     `<thead>` +
     `<tr><th class="dp-th-n" title="Statements with a score (at least 10 ratings)">N</th>${propThs}<th class="dp-th-ci dp-axis-cell">${dpAxisSvgTop()}</th><th class="dp-th-score">Mean score</th><th class="dp-th-citext">95% CI</th></tr>` +
@@ -3833,7 +3833,7 @@ function renderDesignPoints(rows, rowsExcluded) {
     `<tbody>${bodyRows}</tbody>` +
     excludedSection +
     `<tfoot>${axisRow}</tfoot>` +
-    `</table>`;
+    `</table></div>`;
 
   // Single delegated handler — toggle excluded section OR select a qualified row
   document.getElementById("dpTableContainer").onclick = (e) => {
@@ -4026,7 +4026,7 @@ function renderDpStatements(rows) {
     `<span id="dpDetailPageInfo" class="page-info"></span>` +
     `<button id="dpDetailBtnNext" class="page-btn" disabled>&#8250;</button>` +
     `</div></div>` +
-    `<div class="dp-detail-table-wrap"><table id="dpDetailTable" data-fit-text-max="22" style="margin-top:4px;table-layout:fixed;width:100%;border-collapse:collapse;background:var(--c-surface)">` +
+    `<div class="dp-detail-table-wrap"><table id="dpDetailTable" data-fit-text-max="22" data-fit-key=".col-dp-stmt" style="margin-top:4px;table-layout:fixed;width:100%;border-collapse:collapse;background:var(--c-surface)">` +
     `<colgroup><col class="col-rank"/><col class="col-dp-stmt"/><col class="col-dp-published"/><col class="col-num"/>` +
     `<col class="col-stmtscore"/><col class="col-stmtscore"/><col class="col-stmtscore"/>` +
     `<col class="col-stmtscore"/><col class="col-stmtscore"/></colgroup>` +
@@ -5230,7 +5230,7 @@ function cmpGroupHtml(items, label, color, rowFn) {
       </div>
       ${
         items.length
-          ? `<table class="cmp-detail-table">${rowFn(items)}</table>`
+          ? `<div class="tbl-scroll"><table class="cmp-detail-table" data-fit-key="0">${rowFn(items)}</table></div>`
           : '<p class="cmp-detail-empty">None in this range.</p>'
       }
     </div>`;
@@ -5329,11 +5329,11 @@ function renderCmpIndivDetail(binIdx, page = 1) {
             ? '<p class="cmp-detail-empty">None in this range.</p>'
             : !rows
             ? '<p class="cmp-detail-empty">No more in this range.</p>'
-            : `<table class="cmp-detail-table">
+            : `<div class="tbl-scroll"><table class="cmp-detail-table" data-fit-key="0">
                <colgroup><col><col style="width:68px"></colgroup>
                <thead><tr><th>Participant</th><th style="text-align:right">Score</th></tr></thead>
                <tbody>${rows}</tbody>
-             </table>`
+             </table></div>`
         }
       </div>`;
   };
@@ -5400,11 +5400,11 @@ function renderCmpStmtDetail(binIdx, page = 1) {
             ? '<p class="cmp-detail-empty">None in this range.</p>'
             : !rows
             ? '<p class="cmp-detail-empty">No more in this range.</p>'
-            : `<table class="cmp-detail-table">
+            : `<div class="tbl-scroll"><table class="cmp-detail-table" data-fit-key="0">
                <colgroup><col><col style="width:68px"></colgroup>
                <thead><tr><th>Statement</th><th style="text-align:right">Score</th></tr></thead>
                <tbody>${rows}</tbody>
-             </table>`
+             </table></div>`
         }
       </div>`;
   };
@@ -5474,8 +5474,8 @@ function renderCmpOppDetail(page = 1) {
   content.innerHTML =
     `<p class="cmp-opp-intro">The share who agree in each group; the line marks 50%, and an exact 50/50 split counts as agreeing, as everywhere in the explorer. Click a statement for both calculations. With few ratings, a share near 50% can land on either side by chance.</p>` +
     cmpPagerHtml(page, pages) +
-    `<table class="cmp-detail-table cmp-opp-table"><colgroup><col><col style="width:30%"><col style="width:30%"></colgroup>` +
-    `<thead><tr><th>Statement</th><th>${cmpLabelHtml(cmpLabelA)}</th><th>${cmpLabelHtml(cmpLabelB)}</th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<div class="tbl-scroll"><table class="cmp-detail-table cmp-opp-table" data-fit-key="0"><colgroup><col><col style="width:30%"><col style="width:30%"></colgroup>` +
+    `<thead><tr><th>Statement</th><th>${cmpLabelHtml(cmpLabelA)}</th><th>${cmpLabelHtml(cmpLabelB)}</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     cmpPagerHtml(page, pages, true);
   cmpBindPager(content, (pg) => renderCmpOppDetail(pg));
   content.querySelectorAll(".cmp-opp-row").forEach((tr) =>
